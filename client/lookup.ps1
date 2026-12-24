@@ -21,7 +21,7 @@ param(
     [switch]$Json,
     [switch]$Guide,
     [switch]$Force,   # 保留兼容：在线模式下每次都会重新拉取
-    [string]$Source   = 'https://win-edition-names.mxk9058.workers.dev/data/products.json',
+    [string]$Source   = 'https://win.333255.xyz/data/products.json',
     [string]$Fallback = 'https://dw2035.github.io/win-edition-names/data/products.json'
 )
 

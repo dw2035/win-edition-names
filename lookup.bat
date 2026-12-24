@@ -15,7 +15,7 @@ rem  Pure ASCII file. No admin rights required.
 rem ============================================================
 setlocal EnableDelayedExpansion
 
-set "PRIMARY=https://win-edition-names.mxk9058.workers.dev/client"
+set "PRIMARY=https://win.333255.xyz/client"
 set "MIRROR=https://dw2035.github.io/win-edition-names/client"
 set "DIR=%TEMP%\win-edition-names"
 set "PS1=%DIR%\lookup.ps1"

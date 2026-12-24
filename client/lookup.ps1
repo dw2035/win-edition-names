@@ -21,8 +21,8 @@ param(
     [switch]$Json,
     [switch]$Guide,
     [switch]$Force,   # 保留兼容：在线模式下每次都会重新拉取
-    [string]$Source   = 'https://dw2035.github.io/win-edition-names/data/products.json',
-    [string]$Fallback = 'https://raw.githubusercontent.com/dw2035/win-edition-names/main/data/products.json'
+    [string]$Source   = 'https://win-edition-names.mxk9058.workers.dev/data/products.json',
+    [string]$Fallback = 'https://dw2035.github.io/win-edition-names/data/products.json'
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -88,7 +88,9 @@ function Get-Dictionary {
         if (-not $url) { continue }
         try {
             $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 15
-            $d = $r.Content | ConvertFrom-Json
+            # 服务器可能不带 charset（Cloudflare 就是），强制按 UTF-8 解码
+            $text = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
+            $d = $text | ConvertFrom-Json
             if ($d.editions) { return @{ doc = $d; src = $url } }
         } catch {
             Write-Host ('  [!] fetch failed: ' + $url) -ForegroundColor DarkYellow

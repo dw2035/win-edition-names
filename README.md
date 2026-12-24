@@ -50,7 +50,7 @@ product-names/
 ```
 ① 下载 client/lookup.ps1        主源 dw2035.github.io(Pages)，失败则 raw
 ② 用 client/lookup.ps1.sha256 比对 SHA256，不一致直接拒绝运行
-③ 执行：无参数 = -Interactive（交互），有参数 = 原样透传
+③ 执行：无参数 = 查本机版本名 + 只读激活状态；有参数 = 原样透传
 ```
 
 - 下载的脚本缓存在 `%TEMP%\win-edition-names\`，网络不通时自动用上次副本；
@@ -96,35 +96,23 @@ product-names/
 ## 客户端用法
 
 ```powershell
-# 交互模式（双击 lookup.bat 即进入）
-#   先显示本机原始代号，然后可反复输入代号查询
-#   回车 = 翻译本机   ? = 只读状态指引   q = 退出
-powershell -File client\lookup.ps1 -Interactive
-
-# 只读状态指引（离线可用，不执行任何命令）
-powershell -File client\lookup.ps1 -Guide
-
-# 当前机器
+# 本机（版本名 + 激活状态，双击 lookup.bat 就是它）
 powershell -File client\lookup.ps1
 
-# 指定代号
-powershell -File client\lookup.ps1 -Edition EnterpriseS
+# 只读状态指引（不执行任何命令）
+powershell -File client\lookup.ps1 -Guide
 
 # 单行 JSON（便于管道/上报）
 powershell -File client\lookup.ps1 -Json
 
-# 列出全部
+# 列出全部 44 个代号
 powershell -File client\lookup.ps1 -List
 
 # 换镜像源（默认 Pages → raw 双源）
 powershell -File client\lookup.ps1 -Source https://dw2035.github.io/win-edition-names/data/products.json
 ```
 
-也接受 SPP 风格的长字符串，内部会自动提取代号：
-
-```powershell
-powershell -File client\lookup.ps1 -Edition "Windows(R), ProfessionalWorkstation edition"
-```
+> 本工具**只查本机**：不再支持手动输入代号查询。要看全部代号用 `-List`。
 
 **数据获取**：每次启动依次尝试 `dw2035.github.io (Pages)` → `raw.githubusercontent.com`，任一成功即载入内存并查询；两边都失败则报错退出并提示换镜像源。
 

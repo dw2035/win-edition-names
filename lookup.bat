@@ -6,8 +6,8 @@ rem  Flow: download client/lookup.ps1 from GitHub  ->  verify
 rem        SHA256  ->  run it (interactive when no args)
 rem
 rem  Usage:
-rem    double-click          interactive
-rem    lookup.bat -List      pass args through (no pause)
+rem    double-click          show this machine (name + activation)
+rem    lookup.bat -List      list all editions (no pause)
 rem    lookup.bat -Guide     read-only hints
 rem    lookup.bat -Json      single-line JSON
 rem
@@ -54,7 +54,7 @@ echo   [warn] checksum file missing, running without verification.
 
 :run
 if not "%~1"=="" goto :withargs
-powershell -NoProfile -ExecutionPolicy Bypass -File "%PS1%" -Interactive
+powershell -NoProfile -ExecutionPolicy Bypass -File "%PS1%"
 set "RC=%ERRORLEVEL%"
 echo.
 echo [exit code: %RC%]

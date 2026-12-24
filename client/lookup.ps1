@@ -3,10 +3,8 @@
 #  ONLINE ONLY: the dictionary is always fetched from GitHub.
 #  Naming data only - no keys, no activation, no system changes.
 #
-#    powershell -File client\lookup.ps1               本机
-#    powershell -File client\lookup.ps1 -Interactive  交互
-#    powershell -File client\lookup.ps1 -Edition X    指定代号
-#    powershell -File client\lookup.ps1 -List         列出全部
+#    powershell -File client\lookup.ps1               查本机（版本名 + 激活状态）
+#    powershell -File client\lookup.ps1 -List         列出全部代号
 #    powershell -File client\lookup.ps1 -Json         单行 JSON
 #    powershell -File client\lookup.ps1 -Guide        只读指引
 #
@@ -19,8 +17,6 @@
 #   改激活状态读取     -> Show-LicenseStatus
 # =============================================================
 param(
-    [string]$Edition,
-    [switch]$Interactive,
     [switch]$List,
     [switch]$Json,
     [switch]$Guide,
@@ -131,16 +127,6 @@ function Find-Edition {
     return $null
 }
 
-function Show-Edition {
-    param($hit)
-    $v   = $hit.val
-    $pre = Get-Prefix $v.family $v.era
-    Write-Host ('  [OK] ' + $hit.key) -ForegroundColor Green
-    Write-Host ('       中文 : ' + $pre + ' ' + $v.zh)
-    Write-Host ('       英文 : ' + $pre + ' ' + $v.en)
-    if ($v.note) { Write-Host ('       备注 : ' + $v.note) }
-}
-
 # ---------------- 只读激活状态 ----------------
 $licenseText = @{
     0 = 'Unlicensed (未授权)';  1 = 'Licensed (已激活)'
@@ -185,36 +171,8 @@ if ($List) {
     exit 0
 }
 
-# ---- 交互 ----
-if ($Interactive) {
-    Write-Host ''
-    Write-Host '  Windows Edition Name Lookup  (interactive)'
-    Write-Host ('  本机代号 : ' + $me.EditionID + '    版本 : ' + $me.CurrentBuild + ' ' + $me.DisplayVersion)
-    Write-Host '  回车=本机    ?=指引    q=退出'
-    Write-Host ''
-    while ($true) {
-        $ans = Read-Host '请输入代号'
-        if ($null -eq $ans) { break }
-        $ans = $ans.Trim()
-        if ($ans -match '^(q|quit|exit)$') { break }
-        if ($ans -match '^(\?|help|guide)$') { Write-Host ''; Write-Host $GUIDE_TEXT; continue }
-        if ($ans -eq '') { $ans = [string]$me.EditionID }
-
-        $hit = Find-Edition $ans
-        if ($hit) { Show-Edition $hit }
-        else {
-            Write-Host ('  [X] 未收录: ' + $ans) -ForegroundColor Yellow
-            Write-Host '      可向上游字典提交 PR 补充。'
-        }
-        if ((Read-Host '  查看本机激活状态? (y/N)') -match '^[yY]') { Show-LicenseStatus }
-        Write-Host ''
-    }
-    Write-Host '  已退出。'
-    exit 0
-}
-
-# ---- 单次查询 ----
-$target = if ($Edition) { $Edition } else { [string]$me.EditionID }
+# ---- 本机查询 ----
+$target = [string]$me.EditionID
 $hit = Find-Edition $target
 
 if (-not $hit) {
@@ -263,6 +221,8 @@ Write-Host ('  产品族       : ' + $v.family + '   (tier ' + $v.tier + ')')
 if ($v.note) { Write-Host ('  备注         : ' + $v.note) }
 Write-Host ('  本机版本     : ' + $me.CurrentBuild + '  ' + $me.DisplayVersion + '  [' + $me.InstallationType + ']')
 Write-Host ('  数据来源     : ' + $dataSrc + '   (schema v' + $doc.schemaVersion + ', updated ' + $doc.updated + ')')
+Write-Host ('-' * 64)
+Show-LicenseStatus
 Write-Host '================================================================'
 Write-Host ''
 exit 0

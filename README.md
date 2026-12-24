@@ -48,14 +48,14 @@ product-names/
 把 `lookup.bat` 单独拷到任意机器，双击即可 —— 其余全部在云端：
 
 ```
-① 下载 client/lookup.ps1        主源 dw2035.github.io(Pages)，失败则 raw
+① 下载 client/lookup.ps1        主源 win.333255.xyz（Cloudflare），失败则 GitHub Pages
 ② 用 client/lookup.ps1.sha256 比对 SHA256，不一致直接拒绝运行
 ③ 执行：无参数 = 查本机版本名 + 只读激活状态；有参数 = 原样透传
 ```
 
 - 下载的脚本缓存在 `%TEMP%\win-edition-names\`，网络不通时自动用上次副本；
 - 无需管理员权限，不写注册表，不监听端口；
-- raw 与 Pages 分别有 CDN 缓存，推送后几分钟内可能拿到旧副本——此时哈希不匹配会拒绝运行，重试即可。
+- 重新部署后 CDN 可能有短暂缓存——若哈希不匹配会拒绝运行，重试即可。
 
 ## 覆盖范围（44 条）
 
@@ -108,32 +108,28 @@ powershell -File client\lookup.ps1 -Json
 # 列出全部 44 个代号
 powershell -File client\lookup.ps1 -List
 
-# 换镜像源（默认 Pages → raw 双源）
-powershell -File client\lookup.ps1 -Source https://dw2035.github.io/win-edition-names/data/products.json
+# 换镜像源（默认 Cloudflare → GitHub Pages 双源）
+powershell -File client\lookup.ps1 -Source https://win.333255.xyz/data/products.json
 ```
 
 > 本工具**只查本机**：不再支持手动输入代号查询。要看全部代号用 `-List`。
 
-**数据获取**：每次启动依次尝试 `dw2035.github.io (Pages)` → `raw.githubusercontent.com`，任一成功即载入内存并查询；两边都失败则报错退出并提示换镜像源。
+**数据获取**：每次启动依次尝试 `win.333255.xyz`（Cloudflare）→ `dw2035.github.io`（GitHub Pages，备用），任一成功即载入内存并查询；两边都失败则报错退出并提示换镜像源。
 
 > 本仓库**不随包携带字典**，也不写本地缓存——数据始终来自线上，保证每次都是最新版本。
 
-## 发布到 GitHub
+## 部署到 Cloudflare
 
-1. 新建仓库，把本目录作为仓库根目录推送：
-   ```bash
-   git init
-   git add .
-   git commit -m "init: edition name dictionary"
-   git remote add origin https://github.com/<你>/<仓库>.git
-   git push -u origin main
-   ```
-2. **Settings → Pages → Source: GitHub Actions / Deploy from a branch (main, /)**，得到：
-   `https://<你>.github.io/<仓库>/`
-3. 客户端默认 `-Source` 里的 `USER/REPO` 换成你的实际路径，或直接用 Pages 地址（国内更稳，也可绑自定义域名）。
-4. 改了 `data/products.json` 后直接提交推送，Pages 会自动重新部署（约 1 分钟）。
+站点由 Cloudflare Worker `win-edition-names` 托管静态资源，自定义域名 **`https://win.333255.xyz`**（配置见 `wrangler.jsonc`）。
 
-> 网络提示：`raw.githubusercontent.com` 在国内经常不可达。优先用 Pages 域名，或在 `-Source` 里指定你自己的 CDN。
+```powershell
+npx wrangler@latest login      # 首次：浏览器 OAuth 授权
+npx wrangler@latest deploy     # 上传当前目录并部署
+```
+
+- `wrangler.jsonc` 已声明 `routes: [{ pattern: "win.333255.xyz", custom_domain: true }]`，部署时自动绑定域名；
+- `.assetsignore` 排除了 `.git` / `.wrangler` / `node_modules`，不会上传到站点；
+- 备用源是 GitHub Pages：`https://dw2035.github.io/win-edition-names/`。
 
 ## 补充新条目
 
